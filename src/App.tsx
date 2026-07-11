@@ -1,77 +1,57 @@
-import { lazy, Suspense } from 'react';
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import FloatingCTA from './components/FloatingCTA';
+import { lazy, Suspense } from 'react'
+import { Routes, Route } from 'react-router-dom'
+import ScrollToTop from './components/ScrollToTop'
+import ProtectedRoute from './components/ProtectedRoute'
 
-// Lazy load below-fold sections
-const About = lazy(() => import('./components/About'));
-const FeaturedVillas = lazy(() => import('./components/FeaturedVillas'));
-const Amenities = lazy(() => import('./components/Amenities'));
-const Gallery = lazy(() => import('./components/Gallery'));
-const Reviews = lazy(() => import('./components/Reviews'));
-const Nearby = lazy(() => import('./components/Nearby'));
-const Pricing = lazy(() => import('./components/Pricing'));
-const Booking = lazy(() => import('./components/Booking'));
-const Footer = lazy(() => import('./components/Footer'));
+const Home = lazy(() => import('./pages/Home'))
+const VillasPage = lazy(() => import('./pages/VillasPage'))
+const VillaDetail = lazy(() => import('./pages/VillaDetail'))
+const Login = lazy(() => import('./pages/Login'))
+const Register = lazy(() => import('./pages/Register'))
+const Account = lazy(() => import('./pages/Account'))
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'))
+const NotFound = lazy(() => import('./pages/NotFound'))
 
-function SectionLoader() {
+function PageLoader() {
   return (
-    <div className="flex items-center justify-center py-32">
-      <div className="w-8 h-8 border-2 border-luxury-gold/30 border-t-luxury-gold rounded-full animate-spin"></div>
+    <div className="flex items-center justify-center min-h-screen bg-luxury-cream">
+      <div className="w-10 h-10 border-2 border-luxury-gold/30 border-t-luxury-gold rounded-full animate-spin" />
     </div>
-  );
+  )
 }
 
 function App() {
   return (
     <div className="min-h-screen overflow-x-hidden">
-      {/* Navigation */}
-      <Navbar />
-
-      {/* Hero - loaded eagerly */}
-      <Hero />
-
-      {/* Lazy loaded sections */}
-      <Suspense fallback={<SectionLoader />}>
-        <About />
+      <ScrollToTop />
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/villas" element={<VillasPage />} />
+          <Route path="/villas/:id" element={<VillaDetail />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route
+            path="/account"
+            element={
+              <ProtectedRoute>
+                <Account />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute requireAdmin>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
       </Suspense>
-
-      <Suspense fallback={<SectionLoader />}>
-        <FeaturedVillas />
-      </Suspense>
-
-      <Suspense fallback={<SectionLoader />}>
-        <Amenities />
-      </Suspense>
-
-      <Suspense fallback={<SectionLoader />}>
-        <Gallery />
-      </Suspense>
-
-      <Suspense fallback={<SectionLoader />}>
-        <Reviews />
-      </Suspense>
-
-      <Suspense fallback={<SectionLoader />}>
-        <Nearby />
-      </Suspense>
-
-      <Suspense fallback={<SectionLoader />}>
-        <Pricing />
-      </Suspense>
-
-      <Suspense fallback={<SectionLoader />}>
-        <Booking />
-      </Suspense>
-
-      <Suspense fallback={<SectionLoader />}>
-        <Footer />
-      </Suspense>
-
-      {/* Floating CTA */}
-      <FloatingCTA />
     </div>
-  );
+  )
 }
 
-export default App;
+export default App
